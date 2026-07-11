@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "artoo-mermaid"
+version = "11.16.0"
+description = "Mermaid diagrams as an artoo site library: pinned mermaid.min.js, vendored offline into artifacts."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Marc Lavallee" }]
+keywords = ["artoo", "mermaid", "diagrams", "site-library"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = ["artoo-artifacts>=0.1"]
+
+[project.entry-points."artoo.libraries"]
+mermaid = "artoo_mermaid:library"
+
+[project.urls]
+Homepage = "https://github.com/lavallee/artoo-mermaid"
+Repository = "https://github.com/lavallee/artoo-mermaid"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/artoo_mermaid"]
