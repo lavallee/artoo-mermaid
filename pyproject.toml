@@ -25,6 +25,13 @@ mermaid = "artoo_mermaid:library"
 [project.urls]
 Homepage = "https://github.com/lavallee/artoo-mermaid"
 Repository = "https://github.com/lavallee/artoo-mermaid"
+Issues = "https://github.com/lavallee/artoo-mermaid/issues"
+
+[dependency-groups]
+dev = ["pytest>=8"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/artoo_mermaid"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
