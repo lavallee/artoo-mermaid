@@ -21,6 +21,9 @@ artoo lib list
 # ...
 # mermaid              11.16.0        .../artoo_mermaid/assets
 
+artoo docs mermaid
+# prints library usage and vendoring notes
+
 artoo lib add mermaid
 # vendors mermaid.min.js and NOTICE.md into <artifact>/site/lib/mermaid/
 ```
@@ -36,7 +39,7 @@ flowchart LR
 </pre>
 ```
 
-Artoo's explainer generator uses `artoo-mermaid` automatically when present instead of fetching Mermaid from a CDN. Artifacts stay pinned to the vendored bytes until you deliberately upgrade with:
+Artoo defaults to its built-in `artoo-diagrams` renderer offline, and uses `artoo-mermaid` when an artifact opts in via `artoo lib add mermaid`. Artifacts stay pinned to the vendored bytes until you deliberately upgrade with:
 
 ```bash
 artoo lib update mermaid
@@ -51,10 +54,10 @@ artoo lib update mermaid
 
 ## Provenance and verification
 
-Every release records the upstream URL, license, and SHA-256 digest in [`src/artoo_mermaid/assets/NOTICE.md`](src/artoo_mermaid/assets/NOTICE.md) and copies it into each artifact's manifest when vendored. You can verify the bundled file locally at any time:
+Every release records the upstream URL, license, and SHA-256 digest in [`src/artoo_mermaid/assets/NOTICE.md`](src/artoo_mermaid/assets/NOTICE.md) and copies it into each artifact's manifest when vendored. You can verify the bundled asset, notice, and version metadata offline at any time:
 
 ```bash
-sha256sum src/artoo_mermaid/assets/mermaid.min.js
+python3 scripts/refresh_mermaid.py --verify
 ```
 
 ## Reference pattern for external site libraries
@@ -74,11 +77,12 @@ Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync --dev
+python3 scripts/refresh_mermaid.py --verify
 uv run pytest
 uv build
 ```
 
-See [VISION.md](VISION.md) and [ROADMAP.md](ROADMAP.md) for scope and release goals.
+See [VISION.md](VISION.md), [ROADMAP.md](ROADMAP.md), and [RELEASING.md](RELEASING.md) for scope, release goals, and the refresh/release runbook.
 
 ## License
 
