@@ -17,4 +17,9 @@ library = Library(
     name="mermaid",
     version=MERMAID_VERSION,
     root=Path(__file__).parent / "assets",
+    summary="Offline Mermaid.js diagrams rendered from a pinned, vendored mermaid.min.js bundle with hash provenance.",
+    classes={
+        "mermaid": "Diagram source container (typically `<pre class=\"mermaid\">`) rendered into an inline SVG by `mermaid.min.js`.",
+    },
+    vendored=("mermaid.min.js",),
 )
