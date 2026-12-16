@@ -8,9 +8,17 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
+
 import artoo_mermaid
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _matches_mermaid_version(package_version: str, mermaid_version: str) -> bool:
+    """Return True if package_version equals mermaid_version or a PEP 440 .postN release of it."""
+    pattern = rf"{re.escape(mermaid_version)}(?:\.post[0-9]+)?"
+    return re.fullmatch(pattern, package_version) is not None
 
 
 def test_library_contract() -> None:
@@ -24,7 +32,30 @@ def test_library_contract() -> None:
 
 def test_package_version_matches_mermaid_version() -> None:
     pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["version"] == artoo_mermaid.MERMAID_VERSION
+    package_version = pyproject["project"]["version"]
+    assert _matches_mermaid_version(package_version, artoo_mermaid.MERMAID_VERSION), (
+        f"pyproject.toml version {package_version!r} must match "
+        f"{artoo_mermaid.MERMAID_VERSION!r} or {artoo_mermaid.MERMAID_VERSION + '.postN'!r}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("package_version", "mermaid_version", "expected"),
+    [
+        ("11.16.0", "11.16.0", True),
+        ("11.16.0.post1", "11.16.0", True),
+        ("11.16.0.post0", "11.16.0", True),
+        ("11.16.0.post12", "11.16.0", True),
+        ("11.15.0", "11.16.0", False),
+        ("11.16.1", "11.16.0", False),
+        ("11.16.0.post", "11.16.0", False),
+        ("11.16.0post1", "11.16.0", False),
+        ("11.16.0.dev1", "11.16.0", False),
+        ("11.16.0.post1.dev0", "11.16.0", False),
+    ],
+)
+def test_package_version_policy(package_version: str, mermaid_version: str, expected: bool) -> None:
+    assert _matches_mermaid_version(package_version, mermaid_version) is expected
 
 
 def test_asset_sha256_matches_notice() -> None:
