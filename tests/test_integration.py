@@ -131,6 +131,11 @@ def test_docs_render_mermaid() -> None:
     assert rendered.strip()
     assert artoo_mermaid.MERMAID_VERSION in rendered
     assert "mermaid" in rendered.lower()
+    assert artoo_mermaid.library.summary in rendered
+    assert "artoo lib add mermaid" in rendered
+    assert "NOTICE.md" in rendered
+    assert "## Class vocabulary" in rendered
+    assert "`mermaid`" in rendered
 
 
 def test_verify_static_passes_with_vendored_mermaid(tmp_path: Path) -> None:

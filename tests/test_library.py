@@ -28,6 +28,11 @@ def test_library_contract() -> None:
     assert lib.root.is_dir()
     assert (lib.root / "mermaid.min.js").is_file()
     assert (lib.root / "NOTICE.md").is_file()
+    assert isinstance(lib.summary, str) and lib.summary.strip()
+    assert "mermaid" in lib.classes and lib.classes["mermaid"].strip()
+    assert lib.vendored == ("mermaid.min.js",)
+    assert lib.reference == REPO_ROOT / "src" / "artoo_mermaid" / "README.md"
+    assert lib.reference.is_file()
 
 
 def test_package_version_matches_mermaid_version() -> None:

@@ -39,7 +39,7 @@ uv build
 python3 -m zipfile -l dist/artoo_mermaid-*.whl
 ```
 
-Confirm the wheel contains `artoo_mermaid/assets/mermaid.min.js` and `artoo_mermaid/assets/NOTICE.md`.
+Confirm the wheel contains `artoo_mermaid/assets/mermaid.min.js`, `artoo_mermaid/assets/NOTICE.md`, and `artoo_mermaid/README.md`.
 
 ## Tagging and publishing
 

@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import re
+import stat
 import sys
+import tempfile
 import tomllib
 import urllib.error
 import urllib.request
@@ -28,7 +31,7 @@ MERMAID_VERSION_RE = re.compile(
     re.MULTILINE,
 )
 SHA256_RE = re.compile(r"sha256:\s*([0-9a-f]{64})")
-VERSION_ARG_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
+VERSION_ARG_RE = re.compile(r"\A[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?\Z")
 
 
 def _repo_paths(repo_root: Path) -> dict[str, Path]:
@@ -54,8 +57,8 @@ def _sha256_bytes(data: bytes) -> str:
 
 
 def _version_matches_pep440(project_version: str, mermaid_version: str) -> bool:
-    pattern = re.compile(rf"^{re.escape(mermaid_version)}(?:\.post\d+)?$")
-    return pattern.match(project_version) is not None
+    pattern = re.compile(rf"\A{re.escape(mermaid_version)}(?:\.post[0-9]+)?\Z")
+    return pattern.fullmatch(project_version) is not None
 
 
 def verify(repo_root: Path) -> int:
@@ -192,9 +195,36 @@ def _fetch_mermaid(version: str, source: str) -> tuple[str, bytes]:
     return url, data
 
 
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    tmp_path: Path | None = None
+    existing_mode: int | None = None
+    if path.exists():
+        existing_mode = stat.S_IMODE(path.stat().st_mode)
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        if existing_mode is not None:
+            os.chmod(tmp_path, existing_mode)
+        os.replace(tmp_path, path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    _atomic_write_bytes(path, text.encode("utf-8"))
+
+
 def refresh(repo_root: Path, version: str, source: str, dry_run: bool) -> int:
     """Download a Mermaid release and update asset, NOTICE.md, __init__.py, and pyproject.toml."""
-    if not VERSION_ARG_RE.match(version):
+    if not VERSION_ARG_RE.fullmatch(version):
         print(f"Invalid Mermaid version string: {version!r}", file=sys.stderr)
         return 1
 
@@ -226,10 +256,10 @@ def refresh(repo_root: Path, version: str, source: str, dry_run: bool) -> int:
             print(f"  - {paths[key].relative_to(repo_root)}")
         return 0
 
-    paths["asset"].write_bytes(data)
-    paths["notice"].write_text(notice_content, encoding="utf-8")
-    paths["init_py"].write_text(init_content, encoding="utf-8")
-    paths["pyproject"].write_text(pyproject_content, encoding="utf-8")
+    _atomic_write_bytes(paths["asset"], data)
+    _atomic_write_text(paths["notice"], notice_content)
+    _atomic_write_text(paths["init_py"], init_content)
+    _atomic_write_text(paths["pyproject"], pyproject_content)
     print("Updated vendored asset and metadata.")
     return verify(repo_root)
 
